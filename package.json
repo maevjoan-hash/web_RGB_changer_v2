@@ -1,0 +1,16 @@
+{
+  "name": "web-rgb-changer",
+  "private": true,
+  "description": "RGB Changer – конфигуратор на периферия в браузъра",
+  "scripts": {
+    "test": "playwright test",
+    "build:css": "tailwindcss -i src/app.css -o css/app.css --minify",
+    "watch:css": "tailwindcss -i src/app.css -o css/app.css --watch"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/cli": "4.3.5"
+  }
+}
