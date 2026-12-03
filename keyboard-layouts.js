@@ -170,6 +170,8 @@ const parseKeyboardLayout = (rows) => {
   new ResizeObserver(updateScrollHint).observe(displayArea);
 
   document.title = t('Конфигуратор на клавиатура - {layout}', { layout: layout.label });
+  const deviceTitle = document.querySelector('.device-title');
+  if (deviceTitle) deviceTitle.textContent = `${t('Клавиатура')} ${layout.label}`;
 
   if (layoutOptions) {
     Object.entries(KEYBOARD_LAYOUTS).forEach(([id, { label }]) => {

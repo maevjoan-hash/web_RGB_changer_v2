@@ -276,7 +276,7 @@ class SonyHeadphones {
       panel.hidden = panel.dataset.panel !== tab.dataset.tab;
     });
     const menuButton = column.querySelector('[data-settings-menu-btn]');
-    menuButton.textContent = `${menuButton.dataset.menuTitle}: ${tab.textContent} ▾`;
+    if (menuButton) menuButton.textContent = `${menuButton.dataset.menuTitle}: ${tab.textContent} ▾`;
   };
   document.querySelectorAll('.settings-tab').forEach((tab) => tab.addEventListener('click', () => selectTab(tab)));
   columns.forEach((column) => selectTab(column.querySelector('.settings-tab')));

@@ -1,15 +1,91 @@
+/* --- RGB CHANGER: СТИЛОВЕ (Tailwind v4) ---
+   Компилира се в css/app.css с `npm run build:css` (при работа: `npm run watch:css`).
+   Посока „C“: черен фон, остри ъгли, сгъстени заглавия с главни букви; акцентът (--accent) се задава от appearance.js. */
+@import "tailwindcss";
+@source "../*.html";
+@source "../*.js";
+
+/* Локални шрифтове (OFL): Roboto Condensed за заглавия и етикети, Inter за текст */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/inter-cyrillic-400-normal.woff2') format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/inter-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/inter-cyrillic-500-normal.woff2') format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url('../fonts/inter-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/inter-cyrillic-600-normal.woff2') format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/inter-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Roboto Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/roboto-condensed-cyrillic-600-normal.woff2') format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Roboto Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/roboto-condensed-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Roboto Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/roboto-condensed-cyrillic-700-normal.woff2') format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Roboto Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/roboto-condensed-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+
+@theme {
+  --color-bg: #0a0a0b;
+  --color-surface: #141416;
+  --color-case: #18181b;
+  --color-line: #232327;
+  --color-ink: #f1f1f3;
+  --color-muted: #8a8a93;
+  --color-ok: #3ddc84;
+  --color-danger: #ff5c5c;
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-display: 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --radius-control: 6px;
+  --radius-card: 12px;
+}
+
+@property --rgb-hue {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --rgb-breath {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@keyframes rgb-breath {
+  0%,
+  100% {
+    --rgb-breath: 1;
+  }
+
+  50% {
+    --rgb-breath: 0.12;
+  }
+}
+@keyframes rgb-hue {
+  from {
+    --rgb-hue: 0;
+  }
+
+  to {
+    --rgb-hue: 360;
+  }
+}
+@keyframes hp-wave {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@layer components {
 /* Обща палитра: един акцентен цвят, тънки линии, еднаква височина на контролите */
 :root {
   --key-bg-color: #f4f4f4;
   --key-active-color: #e4e9ef;
-  --accent: #c4b5fd;
-  --accent-ink: #1a1030;
-  --surface: rgba(255, 255, 255, 0.04);
-  --surface-hover: rgba(255, 255, 255, 0.09);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(255, 255, 255, 0.24);
-  --muted: rgba(255, 255, 255, 0.62);
-  --radius: 10px;
+  --accent: #ff2d78;
+  --accent-ink: #0a0a0b;
+  --surface: #141416;
+  --surface-hover: #1c1c20;
+  --line: #232327;
+  --line-strong: #34343a;
+  --muted: #8a8a93;
+  --bg: #0a0a0b;
+  --case: #18181b;
+  --ink: #f1f1f3;
+  --warn: #ffc46b;
+  --radius: 6px;
   --control-h: 38px;
   /* Тъмни системни контроли (плъзгачи, падащи списъци, ленти за превъртане) – на Windows иначе са светли */
   color-scheme: dark;
@@ -36,7 +112,7 @@
 
 html {
   height: 100%;
-  background: #050112;
+  background: var(--bg);
 }
 
 body {
@@ -45,9 +121,9 @@ body {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  background: transparent;
-  color: #000000;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
   overflow-x: hidden;
 }
 
@@ -58,7 +134,7 @@ body {
   width: 100vw;
   height: 100vh;
   z-index: -1;
-  background: linear-gradient(135deg, #050112 0%, #1a0836 50%, #350a63 100%);
+  background: var(--bg);
 }
 
 .app {
@@ -73,15 +149,11 @@ body {
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  background: transparent;
 }
 
 .homepage.app {
-  width: min(860px, 94vw);
+  width: min(960px, 100%);
   min-height: 100vh;
   justify-content: flex-start;
   padding: 28px 20px 40px;
@@ -157,12 +229,6 @@ body {
   border-color: var(--line-strong);
 }
 
-/* Менюто за вид на устройството под хедъра е компактно и центрирано */
-.app > .layout-switcher {
-  width: auto;
-  min-width: 280px;
-}
-
 .connected-devices-btn:active {
   transform: translateY(1px);
 }
@@ -181,7 +247,7 @@ body {
   flex-direction: column;
   width: 100%;
   padding: 6px;
-  background: #1d1430;
+  background: #17171a;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
@@ -231,53 +297,129 @@ body {
   align-content: center;
 }
 
+/* Карти като в G HUB: име и състояние горе, умалено изображение отдолу; 2 колони на компютър, 1 на телефон */
 .device-cards {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
   width: 100%;
 }
 
 .device-card {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 170px;
-  height: 170px;
+  gap: 20px;
+  min-height: 260px;
+  padding: 22px 24px 24px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  color: #ffffff;
+  border-radius: var(--radius-card);
+  color: var(--ink);
   text-decoration: none;
-  font-size: 1.05rem;
-  font-weight: 600;
-  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .device-card:hover,
 .device-card:focus-visible {
   background: var(--surface-hover);
   border-color: var(--accent);
-  transform: translateY(-2px);
 }
 
-.device-card:active {
-  transform: translateY(0);
+.device-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.device-icon {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
-  color: var(--accent);
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.device-card__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.device-card__status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.device-card__status[data-state='allowed'] {
+  color: var(--ink);
+}
+
+.device-card__status[data-state='allowed']::before {
+  background: var(--color-ok);
+}
+
+.device-card__status[data-state='camera']::before {
+  display: none;
+}
+
+.device-card__art {
+  flex: 1;
+  width: 100%;
+  max-height: 150px;
+  margin: auto 0 0;
+}
+
+.device-card__art .art-shell {
+  fill: var(--case);
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.device-card__art .art-key {
+  fill: #202024;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.device-card__art .art-line,
+.device-card__art .art-band {
   fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.device-card__art .art-line {
+  stroke-width: 2;
+}
+
+.device-card__art .art-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.device-card__art .art-glow-fill {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.device-card:hover .art-shell,
+.device-card:focus-visible .art-shell {
+  stroke: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .device-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .device-card {
+    min-height: 200px;
+  }
 }
 
 /* --- КЛАВИАТУРА ---
@@ -334,7 +476,7 @@ body {
   background: linear-gradient(180deg, #3b3552 0%, #221e36 100%);
   border-radius: calc(var(--unit) * 0.12);
   box-shadow:
-    0 calc(var(--unit) * 0.04) 0 #06050b,
+    0 calc(var(--unit) * 0.04) 0 #0e0e10,
     0 calc(var(--unit) * 0.08) calc(var(--unit) * 0.12) rgba(0, 0, 0, 0.6);
   font-size: calc(var(--unit) * 0.22);
   font-weight: bold;
@@ -369,7 +511,7 @@ body {
 
 .key:active {
   transform: translateY(calc(var(--unit) * 0.03));
-  box-shadow: 0 calc(var(--unit) * 0.01) 0 #06050b;
+  box-shadow: 0 calc(var(--unit) * 0.01) 0 #0e0e10;
 }
 
 .settings-menu {
@@ -425,7 +567,7 @@ button.layout-option {
 
 .mouse-shell {
   fill: #2f2944;
-  stroke: #0b0914;
+  stroke: #0e0e10;
   stroke-width: 3;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
 }
@@ -480,7 +622,7 @@ button.layout-option {
 
 .mouse-logo-ring {
   fill: none;
-  stroke: rgba(184, 212, 240, 0.45);
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
   stroke-width: 2.5;
 }
 
@@ -500,7 +642,7 @@ button.layout-option {
 
 .mouse-thumb-rest {
   fill: #241f36;
-  stroke: #0b0914;
+  stroke: #0e0e10;
   stroke-width: 2;
 }
 
@@ -522,17 +664,17 @@ button.layout-option {
 
 .mouse-rgb-strip {
   fill: none;
-  stroke: #b388ff;
+  stroke: var(--accent);
   stroke-width: 4;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px #b388ff);
+  filter: drop-shadow(0 0 6px var(--accent));
 }
 
 .mouse-gaming-logo {
-  fill: rgba(179, 136, 255, 0.25);
-  stroke: #b388ff;
+  fill: color-mix(in srgb, var(--accent) 25%, transparent);
+  stroke: var(--accent);
   stroke-width: 2.5;
-  filter: drop-shadow(0 0 8px rgba(179, 136, 255, 0.6));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 60%, transparent));
 }
 .device-status {
   width: 100%;
@@ -574,17 +716,7 @@ button.layout-option {
 }
 
 /* --- RGB ОСВЕТЛЕНИЕ --- */
-@property --rgb-hue {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
 
-@property --rgb-breath {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 1;
-}
 
 .rgb-on [data-led] {
   --led-color: var(--led, #ffffff);
@@ -605,39 +737,20 @@ button.layout-option {
   animation-delay: calc(var(--wave-pos, 0) * var(--rgb-duration, 4s) * -1);
 }
 
-@keyframes rgb-breath {
-  0%,
-  100% {
-    --rgb-breath: 1;
-  }
 
-  50% {
-    --rgb-breath: 0.12;
-  }
-}
-
-@keyframes rgb-hue {
-  from {
-    --rgb-hue: 0;
-  }
-
-  to {
-    --rgb-hue: 360;
-  }
-}
 
 /* Светлината излиза изпод клавиша върху плочата, а надписът свети отгоре */
 .keyboard.rgb-on .key {
   background: linear-gradient(180deg, #2c2740 0%, #15121f 100%);
   box-shadow:
-    0 calc(var(--unit) * 0.04) 0 #06050b,
+    0 calc(var(--unit) * 0.04) 0 #0e0e10,
     inset 0 calc(var(--unit) * -0.06) calc(var(--unit) * 0.12) color-mix(in srgb, var(--led-lit) 45%, transparent),
     0 0 calc(var(--unit) * 0.35) color-mix(in srgb, var(--led-lit) 55%, transparent);
 }
 
 .keyboard.rgb-on .key:active {
   box-shadow:
-    0 calc(var(--unit) * 0.01) 0 #06050b,
+    0 calc(var(--unit) * 0.01) 0 #0e0e10,
     0 0 calc(var(--unit) * 0.35) color-mix(in srgb, var(--led-lit) 55%, transparent);
 }
 
@@ -709,7 +822,7 @@ button.layout-option {
   flex-direction: column;
   gap: 16px;
   padding: 18px;
-  background: rgba(20, 10, 36, 0.55);
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   color: #ffffff;
@@ -726,7 +839,7 @@ button.layout-option {
 
 .panel-note {
   font-size: 0.85rem;
-  color: #ffd98a;
+  color: var(--warn);
 }
 
 .panel-note[hidden] {
@@ -820,7 +933,7 @@ button.layout-option {
 }
 
 .panel-btn[aria-pressed='true'] {
-  background: rgba(196, 181, 253, 0.16);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -851,7 +964,7 @@ button.layout-option {
 }
 
 .effect-option:has(input:checked) {
-  background: rgba(196, 181, 253, 0.14);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-color: var(--accent);
 }
 
@@ -936,7 +1049,7 @@ button.layout-option {
 }
 
 .binding-current strong {
-  color: #ffd98a;
+  color: var(--warn);
 }
 
 .binding-field {
@@ -949,7 +1062,7 @@ button.layout-option {
 .binding-recorded {
   font-family: 'Courier New', monospace;
   font-weight: bold;
-  color: #ffd98a;
+  color: var(--warn);
 }
 
 .panel-btn:disabled {
@@ -1003,7 +1116,7 @@ button.layout-option {
 .binding-list__name:hover,
 .binding-list__remove:hover,
 .binding-list__remove:focus-visible {
-  color: #ffd98a;
+  color: var(--warn);
 }
 
 .binding-list__empty {
@@ -1012,7 +1125,7 @@ button.layout-option {
 
 /* Избраният за преназначаване бутон и значката за променена функция */
 .key.is-binding-target {
-  outline: 2px dashed #ffd98a;
+  outline: 2px dashed var(--warn);
   outline-offset: 2px;
 }
 
@@ -1027,9 +1140,9 @@ button.layout-option {
   right: calc(var(--unit) * 0.13);
   width: calc(var(--unit) * 0.13);
   height: calc(var(--unit) * 0.13);
-  background: #ffd98a;
+  background: var(--warn);
   border-radius: 50%;
-  box-shadow: 0 0 calc(var(--unit) * 0.1) #ffd98a;
+  box-shadow: 0 0 calc(var(--unit) * 0.1) var(--warn);
 }
 
 .mouse-svg.bindings-mode .mouse-btn-group.is-selected .mouse-btn {
@@ -1042,13 +1155,13 @@ button.layout-option {
 }
 
 .mouse-svg .mouse-btn-group.is-binding-target .mouse-btn {
-  stroke: #ffd98a;
+  stroke: var(--warn);
   stroke-width: 3.5;
   stroke-dasharray: 6 4;
 }
 
 .binding-badge {
-  fill: #ffd98a;
+  fill: var(--warn);
   stroke: #1b1d23;
   stroke-width: 1.5;
   pointer-events: none;
@@ -1065,8 +1178,8 @@ button.layout-option {
   z-index: 10;
   max-width: min(520px, calc(100vw - 32px));
   padding: 12px 18px;
-  background: rgba(30, 18, 52, 0.97);
-  border: 1px solid #ffd98a;
+  background: #17171a;
+  border: 1px solid var(--warn);
   border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   color: #ffffff;
@@ -1095,7 +1208,7 @@ button.layout-option {
 
 .device-summary {
   font-weight: bold;
-  color: #ffd98a;
+  color: var(--warn);
 }
 
 .device-log {
@@ -1125,8 +1238,8 @@ button.layout-option {
   flex-direction: column;
   gap: 10px;
   padding: 14px;
-  background: rgba(255, 217, 138, 0.06);
-  border: 1px solid rgba(255, 217, 138, 0.35);
+  background: color-mix(in srgb, var(--warn) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
   border-radius: 8px;
   font-size: 0.9rem;
 }
@@ -1170,8 +1283,8 @@ button.layout-option {
 }
 
 .dpi-stage.is-active-stage {
-  background: rgba(255, 217, 138, 0.12);
-  box-shadow: inset 3px 0 0 #ffd98a;
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  box-shadow: inset 3px 0 0 var(--warn);
 }
 
 .dpi-stage [hidden] {
@@ -1179,7 +1292,7 @@ button.layout-option {
 }
 
 .dpi-stage input[type='radio'] {
-  accent-color: #ffd98a;
+  accent-color: var(--warn);
 }
 
 /* Офис мишка: ергономична форма с колелце с ръбчета */
@@ -1244,8 +1357,8 @@ button.layout-option {
   max-width: 760px;
   margin: 0 auto;
   padding: 12px 14px;
-  background: rgba(255, 196, 120, 0.07);
-  border: 1px solid rgba(255, 196, 120, 0.35);
+  background: color-mix(in srgb, var(--warn) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
   border-radius: var(--radius);
   color: rgba(255, 255, 255, 0.9);
   font-size: 0.9rem;
@@ -1322,7 +1435,7 @@ button.layout-option {
   gap: 2px;
   min-width: 240px;
   padding: 6px;
-  background: #1d1430;
+  background: #17171a;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
@@ -1387,8 +1500,8 @@ button.layout-option {
 
 .panel-btn--primary:hover,
 .panel-btn--primary:focus-visible {
-  background: #d6cbff;
-  border-color: #d6cbff;
+  background: color-mix(in srgb, var(--accent) 80%, white);
+  border-color: color-mix(in srgb, var(--accent) 80%, white);
 }
 
 .device-bar.is-busy .panel-btn {
@@ -1396,34 +1509,308 @@ button.layout-option {
   opacity: 0.6;
 }
 
-/* --- ДВЕ КОЛОНИ: ПОДСВЕТКА И БУТОНИ --- */
-.settings-columns {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+/* --- СТРАНИЦА НА УСТРОЙСТВО: ПРОФИЛИ | УСТРОЙСТВО | НАСТРОЙКИ --- */
+.device-app {
+  width: min(1440px, 100%);
+  align-items: stretch;
   gap: 20px;
 }
 
-/* Заглавието на колоната е меню: лек ред с име и стрелка вместо тежък бутон */
-.settings-column .layout-switcher__btn {
-  height: 44px;
-  background: transparent;
-  border-color: transparent;
-  border-bottom-color: var(--line);
-  border-radius: var(--radius) var(--radius) 0 0;
+.app-header {
+  flex-wrap: wrap;
+}
+
+/* Менюто за вариант (размер на клавиатурата, вид мишка) е в хедъра до „Назад“ */
+.variant-switcher {
+  width: auto;
+  min-width: 0;
+}
+
+.variant-switcher .layout-switcher__btn {
+  width: auto;
+  max-width: 100%;
+  height: var(--control-h);
+}
+
+.variant-switcher .layout-options {
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100vw - 32px);
+}
+
+.device-page {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 360px;
+  grid-template-areas: 'profiles center settings';
+  align-items: start;
+  gap: 24px;
+}
+
+.profiles-rail {
+  grid-area: profiles;
+  min-width: 0;
+}
+
+.device-center {
+  grid-area: center;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.device-title {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.device-actions {
+  justify-content: flex-start;
+}
+
+.device-actions .save-bar__row {
+  justify-content: flex-start;
+}
+
+.device-actions .device-summary {
   text-align: left;
 }
 
-/* Колоната, към която отиват кликовете върху устройството */
-.settings-column.is-active .layout-switcher__btn {
+/* Действията са подравнени вляво, затова менюто „Още“ се отваря надясно от бутона си */
+.device-actions .action-menu__list {
+  left: 0;
+  right: auto;
+  max-width: calc(100vw - 32px);
+}
+
+.device-stage {
+  min-width: 0;
+}
+
+.settings-pane {
+  grid-area: settings;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.settings-pane .settings-menu {
+  align-items: stretch;
+}
+
+.settings-pane .settings-menu[hidden] {
+  display: none;
+}
+
+/* Превключвател на разделите: сегментиран контрол */
+.section-switch {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.section-switch__btn {
+  min-height: var(--control-h);
+  padding: 0 10px;
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.section-switch__btn:hover {
+  color: var(--ink);
+}
+
+.section-switch__btn[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
+}
+
+/* Подразделите: табове с подчертаване (като PRESETS / FREESTYLE в G HUB) */
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-row .settings-tab {
+  padding: 8px 0;
+  margin-bottom: -1px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab-row .settings-tab:hover {
+  color: var(--ink);
+}
+
+.tab-row .settings-tab.active {
+  color: var(--ink);
   border-bottom-color: var(--accent);
 }
 
-@media (max-width: 900px) {
-  .settings-columns {
-    grid-template-columns: 1fr;
+/* Панелите в дясната колона са без собствена рамка; бутоните се нареждат по ширината на текста си */
+.settings-pane .settings-panel {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.settings-pane .settings-panel .panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.settings-pane .settings-panel .panel-actions > .panel-btn {
+  flex: 1 1 auto;
+}
+
+/* Профилите: вертикален списък на широк екран, активният с акцентна линия */
+.profiles-rail .save-bar__row {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.profiles-rail .segmented {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profiles-rail .segmented .panel-btn,
+.profiles-rail .segmented .panel-btn:first-child,
+.profiles-rail .segmented .panel-btn:last-child {
+  justify-content: flex-start;
+  margin: 0;
+  border-radius: var(--radius);
+  border-left: 3px solid transparent;
+}
+
+.profiles-rail .segmented .panel-btn[aria-pressed='true'] {
+  border-left-color: var(--accent);
+}
+
+.profiles-rail [data-action='reset-profile'] {
+  width: 100%;
+}
+
+/* 900–1199 px: профилите отиват над устройството като сегментиран контрол, остават две колони */
+@media (max-width: 1199px) {
+  .device-page {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      'profiles settings'
+      'center settings';
+  }
+
+  .profiles-rail .save-bar__row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .profiles-rail .segmented {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .profiles-rail .segmented .panel-btn {
+    margin-left: -1px;
+    border-radius: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .profiles-rail .segmented .panel-btn:first-child {
+    margin-left: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+
+  .profiles-rail .segmented .panel-btn:last-child {
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .profiles-rail .segmented .panel-btn[aria-pressed='true'] {
+    border-color: var(--accent);
+  }
+
+  .profiles-rail [data-action='reset-profile'] {
+    width: var(--control-h);
+  }
+}
+
+/* Страници без профили (слушалки): само устройство и настройки */
+.device-page:not(:has(.profiles-rail)) {
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas: 'center settings';
+}
+
+/* Под 900 px: една колона – устройство, профили, настройки */
+@media (max-width: 899px) {
+  .device-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'center'
+      'profiles'
+      'settings';
+  }
+
+  .device-page:not(:has(.profiles-rail)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'center'
+      'settings';
+  }
+}
+
+@media (max-width: 640px) {
+  .variant-switcher {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .variant-switcher .layout-switcher__btn {
+    width: 100%;
+  }
+
+  .device-title {
+    font-size: 1.35rem;
   }
 }
 
@@ -1560,7 +1947,7 @@ button.layout-option {
 }
 
 .hp-status--small {
-  fill: #ffd98a;
+  fill: var(--warn);
   font-size: 14px;
 }
 
@@ -1596,11 +1983,6 @@ button.layout-option {
   stroke: #00e676;
 }
 
-@keyframes hp-wave {
-  50% {
-    opacity: 0.25;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .headphones-svg[data-mode='ambient'] .hp-waves path {
@@ -1773,4 +2155,178 @@ button.layout-option {
   .segmented .panel-btn {
     padding: 0 10px;
   }
+}
+
+/* --- ПОСОКА „C“: типография като в G HUB ---
+   Заглавия, етикети и имена на раздели: сгъстен шрифт, главни букви, леко разредени. Текстът и бутоните – Inter. */
+.field__label,
+.range-field__label,
+.device-summary,
+.selection-count,
+.binding-profile,
+.coming-soon__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel-btn,
+.back-button,
+.connected-devices-btn,
+.field__select {
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --- ФОН И ПЛЪТНОСТ ОТ МЕНЮТО „ВЪНШЕН ВИД“ --- */
+html[data-bg='stars'] body {
+  background: transparent;
+}
+
+html[data-bg='gradient'] body {
+  background:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+html[data-density='compact'] {
+  --control-h: 32px;
+}
+
+html[data-density='compact'] .app {
+  gap: 18px;
+  padding-block: 18px 24px;
+}
+
+/* --- МЕНЮ „ВЪНШЕН ВИД“ --- */
+.appearance-btn {
+  margin-left: auto;
+}
+
+.appearance-btn + #connected-devices-btn {
+  margin-left: 0;
+}
+
+.appearance-panel {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px;
+  background: #17171a;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--ink);
+}
+
+.appearance-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.appearance-panel__title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.appearance-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appearance-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.appearance-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.appearance-swatch[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--bg) inset;
+}
+
+.appearance-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.appearance-custom input {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.appearance-options {
+  display: flex;
+}
+
+.appearance-options .panel-btn {
+  flex: 1;
+  padding: 0 8px;
+}
+
+@media (max-width: 640px) {
+  .appearance-panel {
+    position: fixed;
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    border-radius: 12px 12px 0 0;
+  }
+}
+
+/* При намалено движение – никакви анимации (включително ефектите на подсветката) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
 }

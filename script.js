@@ -33,12 +33,18 @@ if (canvas) {
     }
   }
 
-  // При „намалено движение“ в системата звездите се рисуват веднъж и остават неподвижни
+  // При „намалено движение“ в системата звездите се рисуват веднъж и остават неподвижни.
+  // Рисуват се само при фон „Звезди“ от менюто „Външен вид“ (appearance.js задава data-bg на <html>).
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const starsOn = () => document.documentElement.dataset.bg === 'stars';
   let animationId = null;
 
   function drawStars() {
     ctx.clearRect(0, 0, width, height);
+    if (!starsOn()) {
+      animationId = null;
+      return;
+    }
 
     stars.forEach((star) => {
       ctx.beginPath();
@@ -65,6 +71,9 @@ if (canvas) {
     if (animationId === null) drawStars();
   });
   reducedMotion.addEventListener('change', () => {
+    if (animationId === null) drawStars();
+  });
+  document.addEventListener('appearancechange', () => {
     if (animationId === null) drawStars();
   });
 
@@ -190,6 +199,23 @@ document.addEventListener('click', (event) => {
   });
 });
 
+// Отвореното меню се измества, ако би излязло извън екрана (бутонът му може да е в левия или в десния край)
+const fitActionMenu = (menu) => {
+  const list = menu.querySelector('.action-menu__list');
+  if (!list || !menu.open) return;
+  list.style.transform = '';
+  const rect = list.getBoundingClientRect();
+  const edge = document.documentElement.clientWidth - 8;
+  const shift = rect.right > edge ? edge - rect.right : rect.left < 8 ? 8 - rect.left : 0;
+  if (shift) list.style.transform = `translateX(${Math.round(shift)}px)`;
+};
+
+document.addEventListener('toggle', (event) => {
+  if (event.target.matches?.('.action-menu')) fitActionMenu(event.target);
+}, true);
+
+window.addEventListener('resize', () => document.querySelectorAll('.action-menu[open]').forEach(fitActionMenu));
+
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   document.querySelectorAll('.action-menu[open]').forEach((menu) => {
@@ -197,3 +223,53 @@ document.addEventListener('keydown', (event) => {
     menu.querySelector('summary').focus();
   });
 });
+
+// --- НАЧАЛНА СТРАНИЦА: СЪСТОЯНИЕ НА КАРТИТЕ ---
+// Браузърът казва кои устройства вече са разрешени за сайта (без да пита човека). „Свързва се автоматично“
+// се показва само там, където страницата наистина го прави: клавиатурата (освен след „Прекъсни“) и
+// слушалките (след първо свързване). Без WebHID / Web Serial картите остават „Не е свързана“.
+const SONY_SERVICES = ['956c7b26-d49a-4ba8-b03f-b17d393cb6e2', '96cc203e-5068-46ad-b32d-e316f5e069ba'];
+const LOGITECH_VENDOR = 0x046d;
+
+const readFlag = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+async function updateHomeStatus() {
+  const cards = document.querySelectorAll('[data-home-device]');
+  if (cards.length === 0) return;
+  const { t } = I18n;
+
+  const hidDevices = navigator.hid ? await navigator.hid.getDevices().catch(() => []) : [];
+  const logitech = hidDevices.filter((device) => device.vendorId === LOGITECH_VENDOR);
+  // Страницата на клавиатурата разпознава G515 и през приемник (по името, което клавиатурата съобщава)
+  const isKeyboard = (device) => /G515|receiver/i.test(device.productName || '');
+  const ports = navigator.serial ? await navigator.serial.getPorts().catch(() => []) : [];
+
+  const states = {
+    keyboard: logitech.some(isKeyboard) ? (readFlag('rgb-changer-g515-auto') !== 'off' ? 'auto' : 'allowed') : 'none',
+    mouse: logitech.some((device) => !isKeyboard(device)) ? 'allowed' : 'none',
+    headphones: ports.some((port) => SONY_SERVICES.includes(port.getInfo?.().bluetoothServiceClassId))
+      ? (readFlag('rgb-changer-sony-auto') === 'on' ? 'auto' : 'allowed')
+      : 'none'
+  };
+  const texts = {
+    auto: t('Разрешена · свързва се автоматично'),
+    allowed: t('Разрешена'),
+    none: t('Не е свързана')
+  };
+
+  cards.forEach((card) => {
+    const status = card.querySelector('[data-home-status]');
+    const state = states[card.dataset.homeDevice];
+    if (!status || !state) return;
+    status.dataset.state = state === 'none' ? 'none' : 'allowed';
+    status.textContent = texts[state];
+  });
+}
+
+updateHomeStatus();
