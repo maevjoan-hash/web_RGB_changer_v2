@@ -153,7 +153,7 @@ body {
 }
 
 .homepage.app {
-  width: min(860px, 94vw);
+  width: min(960px, 100%);
   min-height: 100vh;
   justify-content: flex-start;
   padding: 28px 20px 40px;
@@ -297,53 +297,129 @@ body {
   align-content: center;
 }
 
+/* Карти като в G HUB: име и състояние горе, умалено изображение отдолу; 2 колони на компютър, 1 на телефон */
 .device-cards {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
   width: 100%;
 }
 
 .device-card {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  width: 170px;
-  height: 170px;
+  gap: 20px;
+  min-height: 260px;
+  padding: 22px 24px 24px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  color: #ffffff;
+  border-radius: var(--radius-card);
+  color: var(--ink);
   text-decoration: none;
-  font-size: 1.05rem;
-  font-weight: 600;
-  transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .device-card:hover,
 .device-card:focus-visible {
   background: var(--surface-hover);
   border-color: var(--accent);
-  transform: translateY(-2px);
 }
 
-.device-card:active {
-  transform: translateY(0);
+.device-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.device-icon {
-  width: 48px;
-  height: 48px;
-  margin-bottom: 16px;
-  color: var(--accent);
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.device-card__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.device-card__status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.device-card__status[data-state='allowed'] {
+  color: var(--ink);
+}
+
+.device-card__status[data-state='allowed']::before {
+  background: var(--color-ok);
+}
+
+.device-card__status[data-state='camera']::before {
+  display: none;
+}
+
+.device-card__art {
+  flex: 1;
+  width: 100%;
+  max-height: 150px;
+  margin: auto 0 0;
+}
+
+.device-card__art .art-shell {
+  fill: var(--case);
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.device-card__art .art-key {
+  fill: #202024;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.device-card__art .art-line,
+.device-card__art .art-band {
   fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.device-card__art .art-line {
+  stroke-width: 2;
+}
+
+.device-card__art .art-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.device-card__art .art-glow-fill {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.device-card:hover .art-shell,
+.device-card:focus-visible .art-shell {
+  stroke: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .device-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .device-card {
+    min-height: 200px;
+  }
 }
 
 /* --- КЛАВИАТУРА ---
@@ -2072,14 +2148,6 @@ button.layout-option {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.device-card {
-  border-radius: var(--radius-card);
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 

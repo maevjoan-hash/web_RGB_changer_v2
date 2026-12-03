@@ -206,3 +206,34 @@ document.addEventListener('keydown', (event) => {
     menu.querySelector('summary').focus();
   });
 });
+
+// --- НАЧАЛНА СТРАНИЦА: СЪСТОЯНИЕ НА КАРТИТЕ ---
+// Браузърът казва кои устройства вече са разрешени за сайта (без да пита човека): такава карта показва,
+// че устройството ще се свърже само. Без WebHID / Web Serial картите просто остават „Не е свързана“.
+const SONY_SERVICE_V2 = '956c7b26-d49a-4ba8-b03f-b17d393cb6e2';
+const LOGITECH_VENDOR = 0x046d;
+
+async function updateHomeStatus() {
+  const cards = document.querySelectorAll('[data-home-device]');
+  if (cards.length === 0) return;
+  const { t } = I18n;
+
+  const hidDevices = navigator.hid ? await navigator.hid.getDevices().catch(() => []) : [];
+  const logitech = hidDevices.filter((device) => device.vendorId === LOGITECH_VENDOR);
+  const ports = navigator.serial ? await navigator.serial.getPorts().catch(() => []) : [];
+  const allowed = {
+    keyboard: logitech.some((device) => /G515/i.test(device.productName || '')),
+    mouse: logitech.some((device) => !/G515/i.test(device.productName || '')),
+    headphones: ports.some((port) => port.getInfo?.().bluetoothServiceClassId === SONY_SERVICE_V2)
+  };
+
+  cards.forEach((card) => {
+    const status = card.querySelector('[data-home-status]');
+    const id = card.dataset.homeDevice;
+    if (!status || id === 'webcam') return;
+    status.dataset.state = allowed[id] ? 'allowed' : 'none';
+    status.textContent = allowed[id] ? t('Разрешена · свързва се автоматично') : t('Не е свързана');
+  });
+}
+
+updateHomeStatus();

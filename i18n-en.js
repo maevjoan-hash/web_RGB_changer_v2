@@ -5,6 +5,8 @@ I18n.add({
   "Офис мишка": "Office mouse",
   "Геймърска мишка": "Gaming mouse",
   "Уеб камера": "Webcam",
+  "Не е свързана": "Not connected",
+  "Разрешена · свързва се автоматично": "Allowed · connects automatically",
   "Слушалки Sony WH-1000XM5": "Sony WH-1000XM5 headphones",
   "Затвори": "Close",
   "Акцентен цвят": "Accent colour",
