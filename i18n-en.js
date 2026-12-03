@@ -1,6 +1,18 @@
 // --- АНГЛИЙСКИ ПРЕВОД ---
 // Ключът е българският текст от кода/HTML, стойността е преводът. {име} се попълва от I18n.t().
 I18n.add({
+  "Външен вид": "Appearance",
+  "Затвори": "Close",
+  "Акцентен цвят": "Accent colour",
+  "Свой цвят": "Custom colour",
+  "Фон": "Background",
+  "Плътно черно": "Solid black",
+  "Звезди": "Stars",
+  "Мек преливащ": "Soft gradient",
+  "Плътност": "Density",
+  "Просторно": "Comfortable",
+  "Компактно": "Compact",
+  "Върни стандартния вид": "Restore default look",
   "Камерата още не дава образ. Опитай пак след малко.": "The camera has no picture yet. Try again in a moment.",
   "(зарежда)": "(charging)",
   "Bluetooth или кабел": "Bluetooth or cable",

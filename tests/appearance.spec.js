@@ -1,0 +1,130 @@
+// Менюто „Външен вид“ и акцентът, който следва подсветката
+const { test, expect } = require('@playwright/test');
+const { openPage, collectErrors } = require('./helpers');
+
+const rootState = (page) => page.evaluate(() => ({
+  accent: document.documentElement.style.getPropertyValue('--accent').trim(),
+  ink: document.documentElement.style.getPropertyValue('--accent-ink').trim(),
+  bg: document.documentElement.dataset.bg,
+  density: document.documentElement.dataset.density
+}));
+
+async function openMenu(page) {
+  await page.click('[data-appearance-btn]');
+  await expect(page.locator('#appearance-panel')).toBeVisible();
+}
+
+test.describe('appearance', () => {
+  test('contrast helpers', async ({ page }) => {
+    await openPage(page, '/index.html');
+    const result = await page.evaluate(() => {
+      const { contrastRatio, readableAccent, inkFor } = window.Appearance;
+      return {
+        bw: contrastRatio('#ffffff', '#000000'),
+        darkAccent: contrastRatio(readableAccent('#000000'), '#0a0a0b'),
+        blue: readableAccent('#00b8fc'),
+        inkLight: inkFor('#f2f2f2'),
+        inkDeepBlue: inkFor('#3b1fa8')
+      };
+    });
+    expect(result.bw).toBeCloseTo(21, 0);
+    expect(result.darkAccent).toBeGreaterThanOrEqual(4.5);
+    expect(result).toMatchObject({ blue: '#00b8fc', inkLight: '#0a0a0b', inkDeepBlue: '#ffffff' });
+  });
+
+  test('menu changes accent, background and density and persists across pages', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openPage(page, '/index.html');
+    expect(await rootState(page)).toMatchObject({ accent: '#ff2d78', bg: 'solid', density: 'comfortable' });
+    await openMenu(page);
+    await page.click('[data-accent="#00b8fc"]');
+    await page.click('[data-bg-option="stars"]');
+    await page.click('[data-density-option="compact"]');
+    await page.goto('/keyboard.html?layout=80');
+    expect(await rootState(page)).toMatchObject({ bg: 'stars', density: 'compact' });
+    // На клавиатурата акцентът следва подсветката (статичен #a06bff); цветът от менюто важи при „Изключено“
+    await page.$eval('.settings-tab[data-tab="2"]', (tab) => tab.click());
+    await page.click('.effect-option:has(input[value="off"])');
+    await expect.poll(async () => (await rootState(page)).accent).toBe('#00b8fc');
+    expect(errors).toEqual([]);
+  });
+
+  test('custom colour', async ({ page }) => {
+    await openPage(page, '/index.html');
+    await openMenu(page);
+    await page.$eval('#appearance-custom', (input) => {
+      input.value = '#123456';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const expected = await page.evaluate(() => window.Appearance.readableAccent('#123456'));
+    expect((await rootState(page)).accent).toBe(expected);
+  });
+
+  test('reset restores defaults', async ({ page }) => {
+    await openPage(page, '/index.html');
+    await openMenu(page);
+    await page.click('[data-accent="#2ee6a6"]');
+    await page.click('[data-bg-option="gradient"]');
+    await page.click('[data-appearance-reset]');
+    expect(await rootState(page)).toMatchObject({ accent: '#ff2d78', bg: 'solid', density: 'comfortable' });
+  });
+
+  test('appearance survives corrupt storage', async ({ page }) => {
+    const errors = collectErrors(page);
+    await openPage(page, '/index.html');
+    await page.evaluate(() => localStorage.setItem('rgb-changer-appearance', '{oops'));
+    await page.reload();
+    expect(await rootState(page)).toMatchObject({ accent: '#ff2d78', bg: 'solid', density: 'comfortable' });
+    expect(errors).toEqual([]);
+  });
+
+  test('accent follows lighting', async ({ page }) => {
+    await openPage(page, '/keyboard.html?layout=80');
+    await page.click('.color-swatch[data-color="#00e676"]');
+    await expect.poll(async () => (await rootState(page)).accent).toBe('#00e676');
+    await page.click('[data-column="lighting"] [data-settings-menu-btn], [data-section="lighting"]').catch(() => {});
+    await page.$eval('.settings-tab[data-tab="2"]', (tab) => tab.click());
+    await page.click('.effect-option:has(input[value="wave"])');
+    await expect.poll(async () => (await rootState(page)).accent).toBe('#ff2d78');
+  });
+
+  test('headphones use the menu accent', async ({ page }) => {
+    await openPage(page, '/index.html');
+    await openMenu(page);
+    await page.click('[data-accent="#7c5cff"]');
+    await page.goto('/headphones.html');
+    expect(await rootState(page)).toMatchObject({ accent: '#7c5cff', ink: '#0a0a0b' });
+  });
+
+  test('reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      window.__frames = 0;
+      const original = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) => original((time) => {
+        window.__frames += 1;
+        callback(time);
+      });
+    });
+    await openPage(page, '/index.html');
+    await page.evaluate(() => localStorage.setItem('rgb-changer-appearance', JSON.stringify({ background: 'stars' })));
+    await page.goto('/keyboard.html?layout=80');
+    await page.$eval('.settings-tab[data-tab="2"]', (tab) => tab.click());
+    await page.click('.effect-option:has(input[value="wave"])');
+    const before = await page.evaluate(() => window.__frames);
+    await page.waitForTimeout(1000);
+    expect(await page.evaluate(() => window.__frames)).toBe(before);
+    expect(await page.$eval('.key[data-key-id="W"]', (key) => getComputedStyle(key).animationName)).toBe('none');
+  });
+
+  test('menu keyboard and dismiss', async ({ page }) => {
+    await openPage(page, '/index.html');
+    await openMenu(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#appearance-panel')).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-appearance-btn'))).toBe(true);
+    await openMenu(page);
+    await page.mouse.click(5, 500);
+    await expect(page.locator('#appearance-panel')).toBeHidden();
+  });
+});

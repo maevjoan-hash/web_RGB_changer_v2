@@ -1857,4 +1857,141 @@ button.layout-option {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --- ФОН И ПЛЪТНОСТ ОТ МЕНЮТО „ВЪНШЕН ВИД“ --- */
+html[data-bg='stars'] body {
+  background: transparent;
+}
+
+html[data-bg='gradient'] body {
+  background:
+    radial-gradient(120% 70% at 50% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+html[data-density='compact'] {
+  --control-h: 32px;
+}
+
+html[data-density='compact'] .app {
+  gap: 18px;
+  padding-block: 18px 24px;
+}
+
+/* --- МЕНЮ „ВЪНШЕН ВИД“ --- */
+.appearance-btn {
+  margin-left: auto;
+}
+
+.appearance-btn + #connected-devices-btn {
+  margin-left: 0;
+}
+
+.appearance-panel {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 16px;
+  background: #17171a;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  color: var(--ink);
+}
+
+.appearance-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.appearance-panel__title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.appearance-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appearance-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.appearance-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.appearance-swatch[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--bg) inset;
+}
+
+.appearance-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.appearance-custom input {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+}
+
+.appearance-options {
+  display: flex;
+}
+
+.appearance-options .panel-btn {
+  flex: 1;
+  padding: 0 8px;
+}
+
+@media (max-width: 640px) {
+  .appearance-panel {
+    position: fixed;
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    border-radius: 12px 12px 0 0;
+  }
+}
+
+/* При намалено движение – никакви анимации (включително ефектите на подсветката) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
 }

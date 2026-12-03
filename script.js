@@ -33,12 +33,18 @@ if (canvas) {
     }
   }
 
-  // При „намалено движение“ в системата звездите се рисуват веднъж и остават неподвижни
+  // При „намалено движение“ в системата звездите се рисуват веднъж и остават неподвижни.
+  // Рисуват се само при фон „Звезди“ от менюто „Външен вид“ (appearance.js задава data-bg на <html>).
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const starsOn = () => document.documentElement.dataset.bg === 'stars';
   let animationId = null;
 
   function drawStars() {
     ctx.clearRect(0, 0, width, height);
+    if (!starsOn()) {
+      animationId = null;
+      return;
+    }
 
     stars.forEach((star) => {
       ctx.beginPath();
@@ -65,6 +71,9 @@ if (canvas) {
     if (animationId === null) drawStars();
   });
   reducedMotion.addEventListener('change', () => {
+    if (animationId === null) drawStars();
+  });
+  document.addEventListener('appearancechange', () => {
     if (animationId === null) drawStars();
   });
 
