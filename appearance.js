@@ -10,7 +10,8 @@ const Appearance = (() => {
   const DEFAULTS = { accent: '#ff2d78', background: 'solid', density: 'comfortable' };
   const BACKGROUNDS = ['solid', 'stars', 'gradient'];
   const DENSITIES = ['comfortable', 'compact'];
-  const PAGE_BG = '#0a0a0b';
+  const PANEL_BG = '#17171a';
+  const TINT = 0.1;
   const DARK_INK = '#0a0a0b';
   const LIGHT_INK = '#ffffff';
   const FOLLOWED_EFFECTS = ['static', 'breathing'];
@@ -59,14 +60,22 @@ const Appearance = (() => {
     return [channel(h + 1 / 3), channel(h), channel(h - 1 / 3)].map((value) => value * 255);
   };
 
-  // Изсветлява цвета, докато текстът в него върху черния фон стане четим (контраст ≥ 4.5)
+  // Акцентният текст стои върху черния фон, върху панелите (най-светлият е #17171a) и върху избрани бутони,
+  // оцветени с 10% от акцента (вж. color-mix в src/app.css). Проверява се най-лошият от тези фонове.
+  const mix = (hex, base, share) => {
+    const [a, b] = [toRgb(hex), toRgb(base)];
+    return toHex(a.map((value, index) => value * share + b[index] * (1 - share)));
+  };
+  const worstContrast = (hex) => Math.min(contrastRatio(hex, PANEL_BG), contrastRatio(hex, mix(hex, PANEL_BG, TINT)));
+
+  // Изсветлява цвета, докато текстът в него стане четим навсякъде (контраст ≥ 4.5)
   const readableAccent = (hex) => {
     const color = isHex(hex) ? hex.toLowerCase() : DEFAULTS.accent;
-    if (contrastRatio(color, PAGE_BG) >= 4.5) return color;
+    if (worstContrast(color) >= 4.5) return color;
     const [h, s, l] = toHsl(toRgb(color));
     for (let lightness = l; lightness <= 1; lightness += 0.02) {
       const candidate = toHex(fromHsl([h, s, Math.min(1, lightness)]));
-      if (contrastRatio(candidate, PAGE_BG) >= 4.5) return candidate;
+      if (worstContrast(candidate) >= 4.5) return candidate;
     }
     return LIGHT_INK;
   };

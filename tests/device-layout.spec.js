@@ -73,3 +73,55 @@ test.describe('device layout', () => {
     await expect(page.locator('#kb-idle')).toBeVisible();
   });
 });
+
+// Менюто „Още“ трябва да се вижда цялото при всички ширини и на двата езика
+const MENU_PAGES = [
+  { url: '/keyboard.html?layout=80', mock: 'g515', start: '[data-device-action="connect"]' },
+  { url: '/mouse.html', mock: 'g309', start: '[data-device-action="connect"]' },
+  { url: '/headphones.html', mock: 'xm5', start: '[data-hp-action="connect"]' },
+  { url: '/webcam.html', mock: 'uvc', start: '[data-cam-action="start"]' }
+];
+
+for (const locale of ['bg-BG', 'en-US']) {
+  test.describe(`action menu stays on screen (${locale})`, () => {
+    test.use({ locale, permissions: ['camera'] });
+    for (const { url, mock, start } of MENU_PAGES) {
+      test(url, async ({ page }) => {
+        await openPage(page, url, { mocks: [mock] });
+        await page.click(start);
+        const summary = page.locator('.action-menu:not([hidden]) > summary').first();
+        await expect(summary).toBeVisible();
+        for (const width of [375, 768, 1024, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await summary.evaluate((element) => { element.parentElement.open = false; });
+          await summary.click();
+          await expect.poll(() => summary.evaluate((element) => {
+            const r = element.parentElement.querySelector('.action-menu__list').getBoundingClientRect();
+            return r.left >= 0 && r.right <= document.documentElement.clientWidth;
+          }), `${url} at ${width}px`).toBe(true);
+        }
+      });
+    }
+  });
+}
+
+test('clicks in the Мишка и DPI tab do not pick lighting zones', async ({ page }) => {
+  await openPage(page, '/mouse-gaming.html');
+  await page.click('[data-section="buttons"]');
+  await page.click('.settings-tab[data-tab="6"]');
+  await page.click('[data-btn="LMB"]', { force: true });
+  await expect(page.locator('.is-selected')).toHaveCount(0);
+  await page.click('[data-section="lighting"]');
+  await expect(page.locator('#rgb-selection-count')).not.toContainText('Избрани: 1');
+});
+
+test('headphones page uses the full width without a profiles column', async ({ page }) => {
+  for (const width of [1440, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, '/headphones.html');
+    const [center, header] = await Promise.all([box(page, '.device-center'), box(page, '.app-header')]);
+    expect(Math.abs(center.x - header.x), `at ${width}px`).toBeLessThan(2);
+    const [title, main] = await Promise.all([box(page, '.device-title'), box(page, '.device-page')]);
+    expect(Math.abs(title.y - main.y), `at ${width}px`).toBeLessThan(2);
+  }
+});

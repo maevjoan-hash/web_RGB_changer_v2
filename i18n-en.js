@@ -7,6 +7,7 @@ I18n.add({
   "Уеб камера": "Webcam",
   "Не е свързана": "Not connected",
   "Разрешена · свързва се автоматично": "Allowed · connects automatically",
+  "Разрешена": "Allowed",
   "Слушалки Sony WH-1000XM5": "Sony WH-1000XM5 headphones",
   "Затвори": "Close",
   "Акцентен цвят": "Accent colour",

@@ -260,16 +260,19 @@
     render();
   };
 
-  // Докато е отворена секцията „Функции на бутоните“, кликовете избират бутон там (bindings.js)
+  // Кликовете по устройството избират зони само докато е избран разделът „Подсветка“; в „Бутони“
+  // („Функции на бутоните“ избира бутон там – bindings.js; „Мишка и DPI“ не ползва кликовете)
   const isBindingsMode = () => device.classList.contains('bindings-mode');
+  const lightingIsActive = () => !settingsMenu.classList.contains('settings-column') || settingsMenu.classList.contains('is-active');
+  const picksZones = () => !isBindingsMode() && lightingIsActive();
 
   device.addEventListener('click', (event) => {
     const el = event.target.closest('[data-led]');
-    if (el && device.contains(el) && !isBindingsMode()) toggleLed(el);
+    if (el && device.contains(el) && picksZones()) toggleLed(el);
   });
 
   device.addEventListener('keydown', (event) => {
-    if (isBindingsMode()) return;
+    if (!picksZones()) return;
     const el = event.target.closest('[data-led][role="button"]');
     if (!el || (event.key !== 'Enter' && event.key !== ' ')) return;
     event.preventDefault();

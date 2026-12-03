@@ -32,6 +32,24 @@ test.describe('appearance', () => {
     expect(result).toMatchObject({ blue: '#00b8fc', inkLight: '#0a0a0b', inkDeepBlue: '#ffffff' });
   });
 
+  test('accent text is readable on panels and tinted fills', async ({ page }) => {
+    await openPage(page, '/index.html');
+    const worst = await page.evaluate(() => {
+      const { PRESETS, readableAccent, contrastRatio } = window.Appearance;
+      const mix = (accent, base, share) => {
+        const c = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+        return `#${[0, 1, 2].map((i) => Math.round(c(accent, i) * share + c(base, i) * (1 - share)).toString(16).padStart(2, '0')).join('')}`;
+      };
+      return Math.min(...[...PRESETS, '#000000', '#ffffff', '#0000ff', '#3b1fa8'].flatMap((color) => {
+        const accent = readableAccent(color);
+        // Избраните бутони и раздели са оцветени с 10% от акцента (src/app.css)
+        return ['#0a0a0b', '#141416', '#17171a', mix(accent, '#17171a', 0.1), mix(accent, '#0a0a0b', 0.1)]
+          .map((background) => contrastRatio(accent, background));
+      }));
+    });
+    expect(worst).toBeGreaterThanOrEqual(4.5);
+  });
+
   test('menu changes accent, background and density and persists across pages', async ({ page }) => {
     const errors = collectErrors(page);
     await openPage(page, '/index.html');
@@ -93,7 +111,10 @@ test.describe('appearance', () => {
     await openMenu(page);
     await page.click('[data-accent="#7c5cff"]');
     await page.goto('/headphones.html');
-    expect(await rootState(page)).toMatchObject({ accent: '#7c5cff', ink: '#0a0a0b' });
+    // Лилавото се изсветлява леко, за да е четимо върху панелите
+    const expected = await page.evaluate(() => window.Appearance.readableAccent('#7c5cff'));
+    expect(expected).not.toBe('#7c5cff');
+    expect(await rootState(page)).toMatchObject({ accent: expected, ink: '#0a0a0b' });
   });
 
   test('reduced motion', async ({ page }) => {

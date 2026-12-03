@@ -933,7 +933,7 @@ button.layout-option {
 }
 
 .panel-btn[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -964,7 +964,7 @@ button.layout-option {
 }
 
 .effect-option:has(input:checked) {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-color: var(--accent);
 }
 
@@ -1584,6 +1584,13 @@ button.layout-option {
   text-align: left;
 }
 
+/* Действията са подравнени вляво, затова менюто „Още“ се отваря надясно от бутона си */
+.device-actions .action-menu__list {
+  left: 0;
+  right: auto;
+  max-width: calc(100vw - 32px);
+}
+
 .device-stage {
   min-width: 0;
 }
@@ -1641,7 +1648,7 @@ button.layout-option {
 }
 
 .section-switch__btn[aria-selected='true'] {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
 }
 
@@ -1768,6 +1775,12 @@ button.layout-option {
   }
 }
 
+/* Страници без профили (слушалки): само устройство и настройки */
+.device-page:not(:has(.profiles-rail)) {
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas: 'center settings';
+}
+
 /* Под 900 px: една колона – устройство, профили, настройки */
 @media (max-width: 899px) {
   .device-page {
@@ -1775,6 +1788,13 @@ button.layout-option {
     grid-template-areas:
       'center'
       'profiles'
+      'settings';
+  }
+
+  .device-page:not(:has(.profiles-rail)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'center'
       'settings';
   }
 }

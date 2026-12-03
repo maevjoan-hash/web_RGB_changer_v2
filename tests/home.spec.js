@@ -21,11 +21,43 @@ test.describe('home', () => {
     expect(errors).toEqual([]);
   });
 
-  test('headphones granted over Bluetooth show as allowed', async ({ page }) => {
+  test('headphones granted over Bluetooth: auto-connect only when it is on', async ({ page }) => {
     await openPage(page, '/index.html', { mocks: ['xm5'] });
     await page.evaluate(() => sessionStorage.setItem('xm5-granted', '1'));
     await page.reload();
+    await expect(card(page, 'headphones').locator('[data-home-status]')).toHaveText('Разрешена');
+    await page.evaluate(() => localStorage.setItem('rgb-changer-sony-auto', 'on'));
+    await page.reload();
     await expect(card(page, 'headphones').locator('[data-home-status]')).toHaveText('Разрешена · свързва се автоматично');
+  });
+
+  test('keyboard after Прекъсни, receivers and other Logitech mice', async ({ page }) => {
+    await page.addInitScript(() => {
+      const fake = (productName) => ({ vendorId: 0x046d, productId: 1, productName });
+      const list = JSON.parse(sessionStorage.getItem('fake-hid') || '[]').map(fake);
+      Object.defineProperty(Navigator.prototype, 'hid', { configurable: true, get: () => ({ getDevices: async () => list }) });
+    });
+    await openPage(page, '/index.html');
+    const status = (id) => card(page, id).locator('[data-home-status]');
+
+    await page.evaluate(() => sessionStorage.setItem('fake-hid', JSON.stringify(['G515 LS TKL'])));
+    await page.evaluate(() => localStorage.setItem('rgb-changer-g515-auto', 'off'));
+    await page.reload();
+    await expect(status('keyboard')).toHaveText('Разрешена');
+    await expect(status('mouse')).toHaveText('Не е свързана');
+
+    await page.evaluate(() => {
+      localStorage.removeItem('rgb-changer-g515-auto');
+      sessionStorage.setItem('fake-hid', JSON.stringify(['USB Receiver']));
+    });
+    await page.reload();
+    await expect(status('keyboard')).toHaveText('Разрешена · свързва се автоматично');
+    await expect(status('mouse')).toHaveText('Не е свързана');
+
+    await page.evaluate(() => sessionStorage.setItem('fake-hid', JSON.stringify(['G309 LIGHTSPEED'])));
+    await page.reload();
+    await expect(status('mouse')).toHaveText('Разрешена');
+    await expect(status('keyboard')).toHaveText('Не е свързана');
   });
 
   test('missing device APIs mean not connected and no error', async ({ page }) => {

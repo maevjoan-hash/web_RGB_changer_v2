@@ -199,6 +199,23 @@ document.addEventListener('click', (event) => {
   });
 });
 
+// Отвореното меню се измества, ако би излязло извън екрана (бутонът му може да е в левия или в десния край)
+const fitActionMenu = (menu) => {
+  const list = menu.querySelector('.action-menu__list');
+  if (!list || !menu.open) return;
+  list.style.transform = '';
+  const rect = list.getBoundingClientRect();
+  const edge = document.documentElement.clientWidth - 8;
+  const shift = rect.right > edge ? edge - rect.right : rect.left < 8 ? 8 - rect.left : 0;
+  if (shift) list.style.transform = `translateX(${Math.round(shift)}px)`;
+};
+
+document.addEventListener('toggle', (event) => {
+  if (event.target.matches?.('.action-menu')) fitActionMenu(event.target);
+}, true);
+
+window.addEventListener('resize', () => document.querySelectorAll('.action-menu[open]').forEach(fitActionMenu));
+
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   document.querySelectorAll('.action-menu[open]').forEach((menu) => {
@@ -208,10 +225,19 @@ document.addEventListener('keydown', (event) => {
 });
 
 // --- НАЧАЛНА СТРАНИЦА: СЪСТОЯНИЕ НА КАРТИТЕ ---
-// Браузърът казва кои устройства вече са разрешени за сайта (без да пита човека): такава карта показва,
-// че устройството ще се свърже само. Без WebHID / Web Serial картите просто остават „Не е свързана“.
-const SONY_SERVICE_V2 = '956c7b26-d49a-4ba8-b03f-b17d393cb6e2';
+// Браузърът казва кои устройства вече са разрешени за сайта (без да пита човека). „Свързва се автоматично“
+// се показва само там, където страницата наистина го прави: клавиатурата (освен след „Прекъсни“) и
+// слушалките (след първо свързване). Без WebHID / Web Serial картите остават „Не е свързана“.
+const SONY_SERVICES = ['956c7b26-d49a-4ba8-b03f-b17d393cb6e2', '96cc203e-5068-46ad-b32d-e316f5e069ba'];
 const LOGITECH_VENDOR = 0x046d;
+
+const readFlag = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
 
 async function updateHomeStatus() {
   const cards = document.querySelectorAll('[data-home-device]');
@@ -220,19 +246,29 @@ async function updateHomeStatus() {
 
   const hidDevices = navigator.hid ? await navigator.hid.getDevices().catch(() => []) : [];
   const logitech = hidDevices.filter((device) => device.vendorId === LOGITECH_VENDOR);
+  // Страницата на клавиатурата разпознава G515 и през приемник (по името, което клавиатурата съобщава)
+  const isKeyboard = (device) => /G515|receiver/i.test(device.productName || '');
   const ports = navigator.serial ? await navigator.serial.getPorts().catch(() => []) : [];
-  const allowed = {
-    keyboard: logitech.some((device) => /G515/i.test(device.productName || '')),
-    mouse: logitech.some((device) => !/G515/i.test(device.productName || '')),
-    headphones: ports.some((port) => port.getInfo?.().bluetoothServiceClassId === SONY_SERVICE_V2)
+
+  const states = {
+    keyboard: logitech.some(isKeyboard) ? (readFlag('rgb-changer-g515-auto') !== 'off' ? 'auto' : 'allowed') : 'none',
+    mouse: logitech.some((device) => !isKeyboard(device)) ? 'allowed' : 'none',
+    headphones: ports.some((port) => SONY_SERVICES.includes(port.getInfo?.().bluetoothServiceClassId))
+      ? (readFlag('rgb-changer-sony-auto') === 'on' ? 'auto' : 'allowed')
+      : 'none'
+  };
+  const texts = {
+    auto: t('Разрешена · свързва се автоматично'),
+    allowed: t('Разрешена'),
+    none: t('Не е свързана')
   };
 
   cards.forEach((card) => {
     const status = card.querySelector('[data-home-status]');
-    const id = card.dataset.homeDevice;
-    if (!status || id === 'webcam') return;
-    status.dataset.state = allowed[id] ? 'allowed' : 'none';
-    status.textContent = allowed[id] ? t('Разрешена · свързва се автоматично') : t('Не е свързана');
+    const state = states[card.dataset.homeDevice];
+    if (!status || !state) return;
+    status.dataset.state = state === 'none' ? 'none' : 'allowed';
+    status.textContent = texts[state];
   });
 }
 
