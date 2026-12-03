@@ -229,12 +229,6 @@ body {
   border-color: var(--line-strong);
 }
 
-/* Менюто за вид на устройството под хедъра е компактно и центрирано */
-.app > .layout-switcher {
-  width: auto;
-  min-width: 280px;
-}
-
 .connected-devices-btn:active {
   transform: translateY(1px);
 }
@@ -1439,34 +1433,288 @@ button.layout-option {
   opacity: 0.6;
 }
 
-/* --- ДВЕ КОЛОНИ: ПОДСВЕТКА И БУТОНИ --- */
-.settings-columns {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+/* --- СТРАНИЦА НА УСТРОЙСТВО: ПРОФИЛИ | УСТРОЙСТВО | НАСТРОЙКИ --- */
+.device-app {
+  width: min(1440px, 100%);
+  align-items: stretch;
   gap: 20px;
 }
 
-/* Заглавието на колоната е меню: лек ред с име и стрелка вместо тежък бутон */
-.settings-column .layout-switcher__btn {
-  height: 44px;
-  background: transparent;
-  border-color: transparent;
-  border-bottom-color: var(--line);
-  border-radius: var(--radius) var(--radius) 0 0;
+.app-header {
+  flex-wrap: wrap;
+}
+
+/* Менюто за вариант (размер на клавиатурата, вид мишка) е в хедъра до „Назад“ */
+.variant-switcher {
+  width: auto;
+  min-width: 0;
+}
+
+.variant-switcher .layout-switcher__btn {
+  width: auto;
+  max-width: 100%;
+  height: var(--control-h);
+}
+
+.variant-switcher .layout-options {
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100vw - 32px);
+}
+
+.device-page {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 360px;
+  grid-template-areas: 'profiles center settings';
+  align-items: start;
+  gap: 24px;
+}
+
+.profiles-rail {
+  grid-area: profiles;
+  min-width: 0;
+}
+
+.device-center {
+  grid-area: center;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.device-title {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.device-actions {
+  justify-content: flex-start;
+}
+
+.device-actions .save-bar__row {
+  justify-content: flex-start;
+}
+
+.device-actions .device-summary {
   text-align: left;
 }
 
-/* Колоната, към която отиват кликовете върху устройството */
-.settings-column.is-active .layout-switcher__btn {
+.device-stage {
+  min-width: 0;
+}
+
+.settings-pane {
+  grid-area: settings;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.settings-pane .settings-menu {
+  align-items: stretch;
+}
+
+.settings-pane .settings-menu[hidden] {
+  display: none;
+}
+
+/* Превключвател на разделите: сегментиран контрол */
+.section-switch {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.section-switch__btn {
+  min-height: var(--control-h);
+  padding: 0 10px;
+  background: transparent;
+  border: none;
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.section-switch__btn:hover {
+  color: var(--ink);
+}
+
+.section-switch__btn[aria-selected='true'] {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
+}
+
+/* Подразделите: табове с подчертаване (като PRESETS / FREESTYLE в G HUB) */
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-row .settings-tab {
+  padding: 8px 0;
+  margin-bottom: -1px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tab-row .settings-tab:hover {
+  color: var(--ink);
+}
+
+.tab-row .settings-tab.active {
+  color: var(--ink);
   border-bottom-color: var(--accent);
 }
 
-@media (max-width: 900px) {
-  .settings-columns {
-    grid-template-columns: 1fr;
+/* Панелите в дясната колона са без собствена рамка; бутоните се нареждат по ширината на текста си */
+.settings-pane .settings-panel {
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.settings-pane .settings-panel .panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.settings-pane .settings-panel .panel-actions > .panel-btn {
+  flex: 1 1 auto;
+}
+
+/* Профилите: вертикален списък на широк екран, активният с акцентна линия */
+.profiles-rail .save-bar__row {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.profiles-rail .segmented {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profiles-rail .segmented .panel-btn,
+.profiles-rail .segmented .panel-btn:first-child,
+.profiles-rail .segmented .panel-btn:last-child {
+  justify-content: flex-start;
+  margin: 0;
+  border-radius: var(--radius);
+  border-left: 3px solid transparent;
+}
+
+.profiles-rail .segmented .panel-btn[aria-pressed='true'] {
+  border-left-color: var(--accent);
+}
+
+.profiles-rail [data-action='reset-profile'] {
+  width: 100%;
+}
+
+/* 900–1199 px: профилите отиват над устройството като сегментиран контрол, остават две колони */
+@media (max-width: 1199px) {
+  .device-page {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      'profiles settings'
+      'center settings';
+  }
+
+  .profiles-rail .save-bar__row {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .profiles-rail .segmented {
+    display: inline-flex;
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .profiles-rail .segmented .panel-btn {
+    margin-left: -1px;
+    border-radius: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .profiles-rail .segmented .panel-btn:first-child {
+    margin-left: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+
+  .profiles-rail .segmented .panel-btn:last-child {
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+
+  .profiles-rail .segmented .panel-btn[aria-pressed='true'] {
+    border-color: var(--accent);
+  }
+
+  .profiles-rail [data-action='reset-profile'] {
+    width: var(--control-h);
+  }
+}
+
+/* Под 900 px: една колона – устройство, профили, настройки */
+@media (max-width: 899px) {
+  .device-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'center'
+      'profiles'
+      'settings';
+  }
+}
+
+@media (max-width: 640px) {
+  .variant-switcher {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .variant-switcher .layout-switcher__btn {
+    width: 100%;
+  }
+
+  .device-title {
+    font-size: 1.35rem;
   }
 }
 
@@ -1817,7 +2065,6 @@ button.layout-option {
    Заглавия, етикети и имена на раздели: сгъстен шрифт, главни букви, леко разредени. Текстът и бутоните – Inter. */
 .field__label,
 .range-field__label,
-.settings-column .layout-switcher__btn,
 .device-summary,
 .selection-count,
 .binding-profile,

@@ -12,7 +12,7 @@ const setRange = (page, key, value) => page.$eval(`[data-control="${key}"]`, (in
 async function openTab(page, number) {
   const tab = page.locator(`.settings-tab[data-tab="${number}"]`);
   if (!(await tab.isVisible())) {
-    await tab.evaluate((element) => element.closest('.settings-menu').querySelector('[data-settings-menu-btn], [data-section]')?.click());
+    await tab.evaluate((element) => document.querySelector(`[data-section="${element.closest('.settings-column').dataset.column}"]`)?.click());
   }
   await tab.click();
 }

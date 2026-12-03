@@ -10,7 +10,7 @@
   <body>
     <canvas id="space-background"></canvas>
 
-    <main class="app glass-panel">
+    <div class="app device-app">
       <header class="app-header">
         <a href="index.html" class="back-button">
           <svg viewBox="0 0 24 24" class="back-icon" aria-hidden="true">
@@ -18,6 +18,16 @@
           </svg>
           Назад
         </a>
+
+        <div class="layout-switcher variant-switcher">
+          <button type="button" class="connected-devices-btn layout-switcher__btn">
+            Видове мишки ▾
+          </button>
+          <div id="layout-options" class="layout-options">
+            <a href="mouse.html" class="layout-option active" aria-current="page">Стандартна (Офис) • 3–5 бутона</a>
+            <a href="mouse-gaming.html" class="layout-option">Геймърска (FPS/Action) • 6–9 бутона</a>
+          </div>
+        </div>
 
         <button type="button" class="panel-btn icon-btn appearance-btn" data-appearance-btn aria-label="Външен вид" title="Външен вид">
           <svg viewBox="0 0 24 24" class="back-icon" aria-hidden="true">
@@ -38,95 +48,87 @@
         </button>
       </header>
 
-      <div class="layout-switcher">
-        <button type="button" class="connected-devices-btn layout-switcher__btn">
-          Видове мишки ▾
-        </button>
-        <div id="layout-options" class="layout-options">
-          <a href="mouse.html" class="layout-option active" aria-current="page">Стандартна (Офис) • 3–5 бутона</a>
-          <a href="mouse-gaming.html" class="layout-option">Геймърска (FPS/Action) • 6–9 бутона</a>
-        </div>
-      </div>
 
-      <section id="device-preview" class="device-preview mouse-preview" aria-label="Визуализация на мишка">
-        <div id="device-display-area" class="device-display-area mouse-display-area">
-          <div class="mouse-stage">
-            <svg class="mouse-svg mouse-svg--office" viewBox="0 0 320 420" role="group" aria-label="Ергономична офис мишка">
-              <path d="M 156 34 C 214 32 254 74 262 136 C 270 200 266 270 250 322 C 236 368 200 396 158 396 C 116 396 90 374 82 336 C 76 306 58 292 50 268 C 42 246 48 222 62 208 C 74 196 80 186 82 164 C 88 104 104 36 156 34 Z" class="mouse-shell" aria-hidden="true" />
-              <path d="M 98 186 C 128 194 192 196 248 184" class="mouse-seam mouse-seam--palm" aria-hidden="true" />
+      <main class="device-page">
+        <aside class="profiles-rail" data-profiles aria-label="Профили"></aside>
 
-              <g class="mouse-btn-group" data-btn="LMB" role="button" tabindex="0" aria-pressed="false" aria-label="Ляв бутон">
-                <path d="M 86 168 C 90 108 108 46 152 40 L 152 66 L 146 66 L 146 150 L 152 150 L 152 178 C 128 180 104 176 86 168 Z" class="mouse-btn" />
-                <text x="118" y="120" class="mouse-btn-label" aria-hidden="true">LMB</text>
-              </g>
+        <section class="device-center">
+          <h1 class="device-title">Офис мишка</h1>
+          <div class="save-bar device-actions" data-device-actions></div>
+          <div class="device-stage">
+          <section id="device-preview" class="device-preview mouse-preview" aria-label="Визуализация на мишка">
+            <div id="device-display-area" class="device-display-area mouse-display-area">
+              <div class="mouse-stage">
+                <svg class="mouse-svg mouse-svg--office" viewBox="0 0 320 420" role="group" aria-label="Ергономична офис мишка">
+                  <path d="M 156 34 C 214 32 254 74 262 136 C 270 200 266 270 250 322 C 236 368 200 396 158 396 C 116 396 90 374 82 336 C 76 306 58 292 50 268 C 42 246 48 222 62 208 C 74 196 80 186 82 164 C 88 104 104 36 156 34 Z" class="mouse-shell" aria-hidden="true" />
+                  <path d="M 98 186 C 128 194 192 196 248 184" class="mouse-seam mouse-seam--palm" aria-hidden="true" />
 
-              <g class="mouse-btn-group" data-btn="RMB" role="button" tabindex="0" aria-pressed="false" aria-label="Десен бутон">
-                <path d="M 168 40 C 214 42 248 80 256 134 C 258 150 258 162 256 172 C 230 180 198 182 168 178 L 168 150 L 174 150 L 174 66 L 168 66 Z" class="mouse-btn" />
-                <text x="212" y="122" class="mouse-btn-label" aria-hidden="true">RMB</text>
-              </g>
+                  <g class="mouse-btn-group" data-btn="LMB" role="button" tabindex="0" aria-pressed="false" aria-label="Ляв бутон">
+                    <path d="M 86 168 C 90 108 108 46 152 40 L 152 66 L 146 66 L 146 150 L 152 150 L 152 178 C 128 180 104 176 86 168 Z" class="mouse-btn" />
+                    <text x="118" y="120" class="mouse-btn-label" aria-hidden="true">LMB</text>
+                  </g>
 
-              <rect x="146" y="66" width="28" height="84" rx="14" class="mouse-scroll-slot" aria-hidden="true" />
+                  <g class="mouse-btn-group" data-btn="RMB" role="button" tabindex="0" aria-pressed="false" aria-label="Десен бутон">
+                    <path d="M 168 40 C 214 42 248 80 256 134 C 258 150 258 162 256 172 C 230 180 198 182 168 178 L 168 150 L 174 150 L 174 66 L 168 66 Z" class="mouse-btn" />
+                    <text x="212" y="122" class="mouse-btn-label" aria-hidden="true">RMB</text>
+                  </g>
 
-              <g class="mouse-btn-group" data-btn="Scroll" role="button" tabindex="0" aria-pressed="false" aria-label="Скрол колелце, среден бутон">
-                <rect x="151" y="72" width="18" height="72" rx="9" class="mouse-btn mouse-btn--scroll" />
-                <path d="M 154 84 H 166 M 154 92 H 166 M 154 100 H 166 M 154 108 H 166 M 154 116 H 166 M 154 124 H 166 M 154 132 H 166" class="mouse-wheel-ribs" aria-hidden="true" />
-              </g>
+                  <rect x="146" y="66" width="28" height="84" rx="14" class="mouse-scroll-slot" aria-hidden="true" />
 
-              <g class="mouse-btn-group" data-btn="M4" role="button" tabindex="0" aria-pressed="false" aria-label="Страничен бутон Напред">
-                <rect x="56" y="204" width="26" height="30" rx="10" class="mouse-btn" />
-                <text x="69" y="220" class="mouse-btn-label mouse-btn-label--small" aria-hidden="true">M4</text>
-              </g>
+                  <g class="mouse-btn-group" data-btn="Scroll" role="button" tabindex="0" aria-pressed="false" aria-label="Скрол колелце, среден бутон">
+                    <rect x="151" y="72" width="18" height="72" rx="9" class="mouse-btn mouse-btn--scroll" />
+                    <path d="M 154 84 H 166 M 154 92 H 166 M 154 100 H 166 M 154 108 H 166 M 154 116 H 166 M 154 124 H 166 M 154 132 H 166" class="mouse-wheel-ribs" aria-hidden="true" />
+                  </g>
 
-              <g class="mouse-btn-group" data-btn="M5" role="button" tabindex="0" aria-pressed="false" aria-label="Страничен бутон Назад">
-                <rect x="48" y="240" width="26" height="30" rx="10" class="mouse-btn" />
-                <text x="61" y="256" class="mouse-btn-label mouse-btn-label--small" aria-hidden="true">M5</text>
-              </g>
+                  <g class="mouse-btn-group" data-btn="M4" role="button" tabindex="0" aria-pressed="false" aria-label="Страничен бутон Напред">
+                    <rect x="56" y="204" width="26" height="30" rx="10" class="mouse-btn" />
+                    <text x="69" y="220" class="mouse-btn-label mouse-btn-label--small" aria-hidden="true">M4</text>
+                  </g>
 
-              <circle cx="168" cy="292" r="15" class="mouse-logo-ring" aria-hidden="true" />
-              <path d="M 112 372 C 136 386 184 386 210 370" class="mouse-rgb-strip" aria-hidden="true" />
-            </svg>
-          </div>
-        </div>
-      </section>
+                  <g class="mouse-btn-group" data-btn="M5" role="button" tabindex="0" aria-pressed="false" aria-label="Страничен бутон Назад">
+                    <rect x="48" y="240" width="26" height="30" rx="10" class="mouse-btn" />
+                    <text x="61" y="256" class="mouse-btn-label mouse-btn-label--small" aria-hidden="true">M5</text>
+                  </g>
 
-      <div class="save-bar" aria-label="Профили и запис">
-        <div class="save-bar__profiles" data-profiles></div>
-        <div class="save-bar__device" data-device-actions></div>
-      </div>
-
-      <div class="settings-columns">
-        <section class="settings-menu settings-column" data-column="lighting" aria-label="Подсветка">
-          <div class="layout-switcher">
-            <button type="button" class="connected-devices-btn layout-switcher__btn" data-settings-menu-btn data-menu-title="Подсветка">
-              Подсветка ▾
-            </button>
-            <div id="lighting-options" class="layout-options">
-              <button type="button" class="layout-option settings-tab" data-tab="1">Цвят</button>
-              <button type="button" class="layout-option settings-tab" data-tab="2">Ефекти</button>
-              <button type="button" class="layout-option settings-tab" data-tab="3">Яркост и скорост</button>
+                  <circle cx="168" cy="292" r="15" class="mouse-logo-ring" aria-hidden="true" />
+                  <path d="M 112 372 C 136 386 184 386 210 370" class="mouse-rgb-strip" aria-hidden="true" />
+                </svg>
+              </div>
             </div>
+          </section>
           </div>
-          <div class="settings-panels"></div>
         </section>
 
-        <section class="settings-menu settings-column" data-column="buttons" aria-label="Програмируеми бутони">
-          <div class="layout-switcher">
-            <button type="button" class="connected-devices-btn layout-switcher__btn" data-settings-menu-btn data-menu-title="Бутони">
-              Бутони ▾
-            </button>
-            <div id="buttons-options" class="layout-options">
-              <button type="button" class="layout-option settings-tab" data-tab="5">Функции на бутоните</button>
-              <button type="button" class="layout-option settings-tab" data-tab="6">Мишка и DPI</button>
-            </div>
+        <aside class="settings-pane" data-settings-pane aria-label="Настройки">
+          <div class="section-switch" role="tablist" data-section-switch>
+            <button type="button" role="tab" class="section-switch__btn" data-section="lighting">Подсветка</button>
+            <button type="button" role="tab" class="section-switch__btn" data-section="buttons">Бутони</button>
           </div>
-          <div class="settings-panels"></div>
-        </section>
-      </div>
-    </main>
+
+          <section class="settings-menu settings-column" data-column="lighting" aria-label="Подсветка">
+            <div class="tab-row" role="tablist">
+              <button type="button" class="settings-tab" data-tab="1">Цвят</button>
+              <button type="button" class="settings-tab" data-tab="2">Ефекти</button>
+              <button type="button" class="settings-tab" data-tab="3">Яркост и скорост</button>
+            </div>
+            <div class="settings-panels"></div>
+          </section>
+
+          <section class="settings-menu settings-column" data-column="buttons" aria-label="Програмируеми бутони">
+            <div class="tab-row" role="tablist">
+              <button type="button" class="settings-tab" data-tab="5">Функции на бутоните</button>
+              <button type="button" class="settings-tab" data-tab="6">Мишка и DPI</button>
+            </div>
+            <div class="settings-panels"></div>
+          </section>
+        </aside>
+      </main>
+    </div>
 
     <script src="i18n.js"></script>
     <script src="i18n-en.js"></script>
     <script src="script.js"></script>
+    <script src="ui-shell.js"></script>
     <script src="rgb.js"></script>
     <script src="bindings.js"></script>
     <script src="logitech.js"></script>

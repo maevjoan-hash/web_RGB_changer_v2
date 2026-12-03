@@ -80,7 +80,7 @@
       panel.hidden = panel.dataset.panel !== tab.dataset.tab;
     });
     const menuButton = column.querySelector('[data-settings-menu-btn]');
-    menuButton.textContent = `${menuButton.dataset.menuTitle}: ${tab.textContent} ▾`;
+    if (menuButton) menuButton.textContent = `${menuButton.dataset.menuTitle}: ${tab.textContent} ▾`;
   };
   document.querySelectorAll('.settings-tab').forEach((tab) => tab.addEventListener('click', () => selectTab(tab)));
   columns.forEach((column) => selectTab(column.querySelector('.settings-tab')));
@@ -262,7 +262,7 @@
     if (output) output.textContent = formatValue(control, value);
     changeControl(control.key, value);
   }
-  document.querySelector('.settings-columns').addEventListener('input', onControl);
+  document.querySelector('[data-settings-pane]').addEventListener('input', onControl);
 
   // --- ПРОФИЛИ ---
   const renderProfiles = () => {

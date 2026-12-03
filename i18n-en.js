@@ -2,6 +2,10 @@
 // Ключът е българският текст от кода/HTML, стойността е преводът. {име} се попълва от I18n.t().
 I18n.add({
   "Външен вид": "Appearance",
+  "Офис мишка": "Office mouse",
+  "Геймърска мишка": "Gaming mouse",
+  "Уеб камера": "Webcam",
+  "Слушалки Sony WH-1000XM5": "Sony WH-1000XM5 headphones",
   "Затвори": "Close",
   "Акцентен цвят": "Accent colour",
   "Свой цвят": "Custom colour",

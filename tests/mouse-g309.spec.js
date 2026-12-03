@@ -5,7 +5,7 @@ const { openPage, collectErrors } = require('./helpers');
 async function openTab(page, number) {
   const tab = page.locator(`.settings-tab[data-tab="${number}"]`);
   if (!(await tab.isVisible())) {
-    await tab.evaluate((element) => element.closest('.settings-menu').querySelector('[data-settings-menu-btn], [data-section]')?.click());
+    await tab.evaluate((element) => document.querySelector(`[data-section="${element.closest('.settings-column').dataset.column}"]`)?.click());
   }
   await tab.click();
 }
@@ -37,7 +37,7 @@ test.describe('G309', () => {
 
   test('buttons section selects a mouse button for a function', async ({ page }) => {
     await openPage(page, '/mouse.html');
-    await page.click('[data-column="buttons"] .settings-panels');
+    await page.click('[data-section="buttons"]');
     await page.click('[data-btn="LMB"]', { force: true });
     await expect(page.locator('#binding-target')).toContainText('Избран бутон');
   });
