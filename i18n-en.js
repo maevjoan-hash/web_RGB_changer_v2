@@ -1,6 +1,7 @@
 // --- АНГЛИЙСКИ ПРЕВОД ---
 // Ключът е българският текст от кода/HTML, стойността е преводът. {име} се попълва от I18n.t().
 I18n.add({
+  "Камерата още не дава образ. Опитай пак след малко.": "The camera has no picture yet. Try again in a moment.",
   "(зарежда)": "(charging)",
   "Bluetooth или кабел": "Bluetooth or cable",
   "DPI (чувствителност)": "DPI (sensitivity)",

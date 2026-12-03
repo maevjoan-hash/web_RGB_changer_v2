@@ -388,7 +388,21 @@
       : t('Камерата е пусната. Настройките се прилагат веднага.'));
   };
 
-  const snapshot = () => {
+  // Първият кадър идва малко след пускането – снимката го изчаква (до 3 s), вместо да снима празен образ
+  const firstFrame = () => new Promise((resolve) => {
+    if (video.readyState >= 2 && video.videoWidth > 0) {
+      resolve(true);
+      return;
+    }
+    const timer = setTimeout(() => resolve(false), 3000);
+    video.addEventListener('loadeddata', () => {
+      clearTimeout(timer);
+      resolve(true);
+    }, { once: true });
+  });
+
+  const snapshot = async () => {
+    if (!(await firstFrame()) || !video.videoWidth) throw new Error(t('Камерата още не дава образ. Опитай пак след малко.'));
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -399,6 +413,10 @@
     }
     context.drawImage(video, 0, 0);
     canvas.toBlob((blob) => {
+      if (!blob) {
+        setLog(t('Камерата още не дава образ. Опитай пак след малко.'), true);
+        return;
+      }
       const link = document.createElement('a');
       const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
       link.href = URL.createObjectURL(blob);

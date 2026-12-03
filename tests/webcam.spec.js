@@ -53,6 +53,38 @@ test.describe('webcam', () => {
     expect(Object.values(stored.cameras)[0].profiles).toEqual([{ brightness: 180 }, {}, { contrast: 40 }]);
   });
 
+  test('snapshot right after start waits for the first frame', async ({ page }) => {
+    const errors = collectErrors(page);
+    // Камерата още не е дала кадър: видеото отчита 0×0, докато тестът не „пусне“ първия кадър
+    await page.addInitScript(() => {
+      let ready = false;
+      const proto = HTMLMediaElement.prototype;
+      const videoProto = HTMLVideoElement.prototype;
+      const original = (object, name) => Object.getOwnPropertyDescriptor(object, name).get;
+      const readyState = original(proto, 'readyState');
+      const width = original(videoProto, 'videoWidth');
+      const height = original(videoProto, 'videoHeight');
+      Object.defineProperty(proto, 'readyState', { configurable: true, get() { return ready ? readyState.call(this) : 0; } });
+      Object.defineProperty(videoProto, 'videoWidth', { configurable: true, get() { return ready ? width.call(this) : 0; } });
+      Object.defineProperty(videoProto, 'videoHeight', { configurable: true, get() { return ready ? height.call(this) : 0; } });
+      window.__releaseFrame = () => {
+        ready = true;
+        document.querySelector('video').dispatchEvent(new Event('loadeddata'));
+      };
+    });
+    await openPage(page, '/webcam.html', { mocks: ['uvc'] });
+    await page.click('[data-cam-action="start"]');
+    await expect(page.locator('[data-cam-action="snapshot"]')).toBeVisible();
+    await page.waitForTimeout(500); // истинският кадър вече е там, но страницата още го вижда като 0×0
+    const downloadPromise = page.waitForEvent('download', { timeout: 8000 });
+    await page.$eval('[data-cam-action="snapshot"]', (button) => button.click());
+    await page.waitForTimeout(300);
+    await page.evaluate(() => window.__releaseFrame());
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.png$/);
+    expect(errors).toEqual([]);
+  });
+
   test('snapshot downloads png', async ({ page }) => {
     await start(page);
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-cam-action="snapshot"]')]);
